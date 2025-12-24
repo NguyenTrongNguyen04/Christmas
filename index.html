@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thư Noel - Nguyên gửi Ngân</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Playfair+Display:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Playfair Display', serif;
+            background: radial-gradient(circle at center, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            background-color: #050d1a; /* Fallback */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Hiệu ứng ngôi sao trên background */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                radial-gradient(2px 2px at 10% 50%, white, transparent),
+                radial-gradient(1px 1px at 70% 20%, white, transparent),
+                radial-gradient(2px 2px at 40% 90%, white, transparent),
+                radial-gradient(1px 1px at 15% 15%, white, transparent);
+            background-size: 200% 200%;
+            background-position: 0% 0%;
+            animation: stars 20s linear infinite;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        @keyframes stars {
+            to {
+                background-position: 100% 100%;
+            }
+        }
+        
+        /* Hiệu ứng tuyết rơi */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            font-family: Arial;
+            text-shadow: 0 0 5px rgba(255,255,255,0.8);
+            animation: fall linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        /* Container chính */
+        .letter-container {
+            position: relative;
+            width: 90%;
+            max-width: 600px;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+        }
+        
+        /* Phong bì màu hồng nhạt - Flat Design */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: #fff5f5;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 2;
+            overflow: hidden;
+        }
+        
+        .envelope:hover {
+            transform: scale(1.02);
+        }
+        
+        /* Nắp phong bì hình chữ V ngược */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #ffe0e0;
+            transform-origin: top center;
+            transition: transform 0.8s ease;
+            z-index: 3;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+        }
+        
+        .envelope-flap.opened {
+            transform: rotateX(-180deg);
+        }
+        
+        /* Phong bì biến mất khi tờ giấy xuất hiện */
+        .envelope.hide {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+        
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #fff5f5;
+            border-radius: 0 0 4px 4px;
+        }
+        
+        /* Thông tin người gửi/nhận */
+        .sender-info {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .receiver-info {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .receiver-name {
+            font-size: 20px;
+            color: #667eea;
+            margin-top: 5px;
+        }
+        
+        /* Tờ giấy thư với dòng kẻ */
+        .letter-paper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            width: 90%;
+            max-width: 550px;
+            height: 650px;
+            max-height: 650px;
+            background: #fffef7;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            border: 1px solid #e8e8e8;
+            background-image: 
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 31px,
+                    #e0e0e0 31px,
+                    #e0e0e0 32px
+                );
+            background-position: 0 40px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+        
+        /* Custom scrollbar cho lá thư */
+        .letter-paper::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .letter-paper::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .letter-paper::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        .letter-paper::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .letter-paper.show {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+            height: 650px;
+            max-height: 650px;
+            animation: letterFadeIn 1s ease-out forwards;
+        }
+        
+        @keyframes letterFadeIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 22px;
+            line-height: 1.8;
+            color: #333;
+            text-align: justify;
+        }
+        
+        .letter-content p {
+            margin-bottom: 20px;
+            opacity: 0;
+        }
+        
+        .letter-content p.typing {
+            opacity: 1;
+            position: relative;
+        }
+        
+        .letter-content p.typing::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #333;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .letter-date {
+            opacity: 0;
+        }
+        
+        .letter-date.show {
+            opacity: 1;
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .letter-date {
+            text-align: right;
+            margin-top: 30px;
+            font-size: 18px;
+            color: #888;
+        }
+        
+        /* Nút đặc biệt */
+        .special-button {
+            margin-top: 30px;
+            text-align: right;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .special-button.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .special-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .special-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .special-btn:active {
+            transform: translateY(0);
+        }
+        
+        .arrow {
+            font-size: 18px;
+            transition: transform 0.2s ease;
+        }
+        
+        .special-btn:hover .arrow {
+            transform: translateX(3px);
+        }
+        
+        /* Màn hình hướng dẫn */
+        .tutorial-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .tutorial-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .tutorial-content {
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .tutorial-line {
+            color: #ffffff;
+            font-size: 24px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .tutorial-line.show {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .tutorial-line.typing {
+            position: relative;
+        }
+        
+        .tutorial-line.typing::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #ffffff;
+            margin-left: 5px;
+        }
+        
+        .tutorial-question {
+            color: #ffffff;
+            font-size: 22px;
+            margin-top: 50px;
+            margin-bottom: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .tutorial-question.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tutorial-confirm-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Playfair Display', serif;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .tutorial-confirm-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tutorial-confirm-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .tutorial-confirm-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Hướng dẫn */
+        .instruction {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 14px;
+            text-align: center;
+            opacity: 0.8;
+            animation: pulse 2s ease infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        
+        /* Heart animation */
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff6b6b;
+            animation: float 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .letter-content {
+                font-size: 18px;
+            }
+            
+            .envelope {
+                height: 350px;
+            }
+            
+            .special-btn {
+                font-size: 16px;
+                padding: 12px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tuyết rơi -->
+    <div id="snow-container"></div>
+    
+    <!-- Container chính -->
+    <div class="letter-container">
+        <!-- Phong bì -->
+        <div class="envelope" id="envelope">
+            <div class="envelope-flap" id="envelope-flap">
+            </div>
+            <div class="envelope-body">
+                <div class="sender-info">
+                    <div>Người gửi:</div>
+                    <div style="color: #667eea; font-size: 16px; margin-top: 5px;">Nguyễn Trọng Nguyên</div>
+                </div>
+                <div class="receiver-info">
+                    <div>Người nhận:</div>
+                    <div class="receiver-name">Trần Thị Ngân</div>
+                    <div style="font-size: 12px; margin-top: 5px; color: #666;">Trung Quốc 🇨🇳</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tờ giấy thư -->
+        <div class="letter-paper" id="letter-paper">
+            <div class="letter-content">
+                <p>Merry Christmas ngoan xinh yêu của toiiiii.</p>
+                
+                <p>Bên đó chắc bé đang siêuuuuuu lạnh luôn rùi đúng hemm? Noel này tui không ở cạnh để ôm bé được nên bé nhớ mặc áo phao thật dày, mang bao tay khi ra ngoài, đừng để sụt sịt rồi anh xót nghe chưa? Chúc embe bên Trung có một mùa Giáng sinh thật zui zẻee, ăn thiệc là ngon và đầy đủ nhá. Lúc nào cũng ngoan với anh nhóa. Anh nhớ bé lắm, về đây bé với anh lại đi date thiệc là nhiều hơn nữa nhennnn</p>
+                
+                <p>À mà thời gian sắp tới của bé có khá nhiều lịch thi, bé cũng đừng có lo lắng quá nha. Anh tin tưởng bé, lúc nào bé cũng thi trọn vẹn và điểm cao hết trơn á^^.</p>
+                
+                <p>Anh chúc bé học thiệc là tốt và sớm trở về bên anh</p>
+                
+                <p>Anh Yêu Bé! ❤️</p>
+                
+                <div class="letter-date">
+                    <p>Anh của bé</p>
+                    <p style="margin-top: 10px;">Giáng sinh 2025</p>
+                </div>
+            </div>
+            
+            <div class="special-button">
+                <button class="special-btn" onclick="showTutorial()">
+                    Có 1 điều thứ "đặc biệt" hơn cho bé
+                    <span class="arrow">→</span>
+                </button>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Hướng dẫn -->
+    <div class="instruction" id="instruction">
+        👆 Nhấp vào phong bì để mở thư nhé!
+    </div>
+    
+    <!-- Màn hình hướng dẫn -->
+    <div class="tutorial-overlay" id="tutorial-overlay">
+        <div class="tutorial-content">
+            <div class="tutorial-line"></div>
+            <div class="tutorial-line"></div>
+            <div class="tutorial-line"></div>
+            <div class="tutorial-line"></div>
+            <div class="tutorial-line"></div>
+            <div class="tutorial-line"></div>
+            
+            <div class="tutorial-question">
+                Anh hướng dẫn bé như vậy có dễ hiểu không? Nếu em đã hiểu, thì hãy bấm xác minh nhá
+            </div>
+            
+            <button class="tutorial-confirm-btn" onclick="confirmTutorial()">
+                Em hiểu rùiii
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Tạo hiệu ứng tuyết rơi
+        function createSnow() {
+            const snowContainer = document.getElementById('snow-container');
+            const snowflakes = ['❄', '❅', '❆'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.animationDelay = Math.random() * 2 + 's';
+                snowflake.style.opacity = Math.random() * 0.5 + 0.5;
+                snowContainer.appendChild(snowflake);
+            }
+        }
+        
+        // Tạo hiệu ứng trái tim
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '💕';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 3000);
+        }
+        
+        // Xử lý mở thư
+        let step = 0;
+        
+        document.getElementById('envelope').addEventListener('click', function() {
+            if (step === 0) {
+                // Mở nắp phong bì
+                document.getElementById('envelope-flap').classList.add('opened');
+                
+                // Phong bì biến mất ngay sau khi nắp bắt đầu mở
+                setTimeout(() => {
+                    document.getElementById('envelope').classList.add('hide');
+                }, 400);
+                
+                // Hiển thị tờ giấy sau 0.5s kể từ khi phong bì bắt đầu biến mất
+                setTimeout(() => {
+                    const letterPaper = document.getElementById('letter-paper');
+                    letterPaper.classList.add('show');
+                    
+                    // Bắt đầu typing animation sau khi tờ giấy xuất hiện
+                    setTimeout(() => {
+                        startTypingAnimation();
+                    }, 1000);
+                }, 900); // 400ms (nắp mở) + 500ms (delay)
+                
+                // Ẩn hướng dẫn sau khi animation bắt đầu
+                setTimeout(() => {
+                    document.getElementById('instruction').style.display = 'none';
+                }, 1000);
+                
+                // Tạo trái tim bay sau khi tờ giấy xuất hiện
+                setTimeout(() => {
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => createHeart(), i * 300);
+                    }
+                }, 2000);
+                
+                step = 1;
+            }
+        });
+        
+        // Typing animation cho nội dung thư
+        function startTypingAnimation() {
+            const paragraphs = document.querySelectorAll('.letter-content p');
+            const letterDate = document.querySelector('.letter-date');
+            
+            // Lưu text gốc trước khi xóa
+            const originalTexts = [];
+            paragraphs.forEach((p) => {
+                originalTexts.push(p.textContent);
+                p.textContent = '';
+                p.style.opacity = '0';
+            });
+            
+            let currentParagraphIndex = 0;
+            const typingSpeed = 30; // milliseconds per character
+            
+            function typeParagraph(index) {
+                if (index >= paragraphs.length) {
+                    // Tất cả paragraphs đã type xong, hiển thị date và nút
+                    setTimeout(() => {
+                        letterDate.classList.add('show');
+                        const specialButton = document.querySelector('.special-button');
+                        if (specialButton) {
+                            specialButton.classList.add('show');
+                        }
+                    }, 500);
+                    return;
+                }
+                
+                const p = paragraphs[index];
+                const originalText = originalTexts[index];
+                p.style.opacity = '1';
+                p.classList.add('typing');
+                
+                let charIndex = 0;
+                const typeInterval = setInterval(() => {
+                    if (charIndex < originalText.length) {
+                        p.textContent = originalText.substring(0, charIndex + 1);
+                        charIndex++;
+                    } else {
+                        clearInterval(typeInterval);
+                        p.classList.remove('typing');
+                        // Bắt đầu paragraph tiếp theo sau một chút delay
+                        setTimeout(() => {
+                            currentParagraphIndex++;
+                            typeParagraph(currentParagraphIndex);
+                        }, 500);
+                    }
+                }, typingSpeed);
+            }
+            
+            // Bắt đầu type paragraph đầu tiên
+            setTimeout(() => {
+                typeParagraph(0);
+            }, 500);
+        }
+        
+        // Hiển thị màn hình hướng dẫn
+        function showTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.classList.add('show');
+            
+            const tutorialLines = [
+                "👋 Chào mừng bé đến với cây thông Noel đặc biệt!",
+                "🌲 Cây thông này có thể điều khiển bằng cử chỉ tay qua webcam",
+                "✋ Nắm tay lại = Cây thông xuất hiện",
+                "🖐️ Mở bàn tay = Ảnh bay ra xung quanh",
+                "👌 Chụm ngón tay = Xem ảnh lớn hơn",
+                "👆 Di chuyển tay = Xoay cây thông"
+            ];
+            
+            let currentLineIndex = 0;
+            const typingSpeed = 50;
+            
+            function showNextLine() {
+                if (currentLineIndex >= tutorialLines.length) {
+                    // Hiển thị câu hỏi và nút
+                    setTimeout(() => {
+                        document.querySelector('.tutorial-question').classList.add('show');
+                        setTimeout(() => {
+                            document.querySelector('.tutorial-confirm-btn').classList.add('show');
+                        }, 500);
+                    }, 1000);
+                    return;
+                }
+                
+                const lineElement = document.querySelectorAll('.tutorial-line')[currentLineIndex];
+                const text = tutorialLines[currentLineIndex];
+                lineElement.textContent = '';
+                lineElement.classList.add('show', 'typing');
+                
+                // Phát âm thanh typing
+                playTypingSound();
+                
+                let charIndex = 0;
+                const typeInterval = setInterval(() => {
+                    if (charIndex < text.length) {
+                        lineElement.textContent = text.substring(0, charIndex + 1);
+                        charIndex++;
+                        // Phát âm thanh mỗi 3 ký tự
+                        if (charIndex % 3 === 0) {
+                            playTypingSound();
+                        }
+                    } else {
+                        clearInterval(typeInterval);
+                        lineElement.classList.remove('typing');
+                        currentLineIndex++;
+                        setTimeout(() => {
+                            showNextLine();
+                        }, 800);
+                    }
+                }, typingSpeed);
+            }
+            
+            // Bắt đầu hiển thị dòng đầu tiên sau 0.5s
+            setTimeout(() => {
+                showNextLine();
+            }, 500);
+        }
+        
+        // Phát âm thanh typing (sử dụng Web Audio API)
+        function playTypingSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Nếu không hỗ trợ Web Audio API, bỏ qua
+                console.log('Audio not supported');
+            }
+        }
+        
+        // Chuyển đến trang cây thông
+        function goToTree() {
+            window.location.href = 'christmas_tree_pro.html';
+        }
+        
+        // Xác nhận đã hiểu và chuyển trang
+        function confirmTutorial() {
+            const overlay = document.getElementById('tutorial-overlay');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                goToTree();
+            }, 500);
+        }
+        
+        // Khởi tạo
+        createSnow();
+        
+        // Tạo trái tim định kỳ
+        setInterval(createHeart, 5000);
+    </script>
+</body>
+</html>
+
